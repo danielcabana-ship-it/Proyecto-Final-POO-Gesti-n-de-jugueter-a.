@@ -3,3 +3,4 @@
 .vscode/
 target/
 bin/
+**/config.properties
