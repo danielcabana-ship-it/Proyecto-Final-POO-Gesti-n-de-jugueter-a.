@@ -60,4 +60,17 @@ public class Producto {
         // En vez de mostrar una dirección de memoria rara, imprimirá algo claro como: "Producto [10] Oso de Peluche - Precio: S/.45.50 - Stock: 12"
         return "Producto [" + codigo + "] " + nombre + " - Precio: S/." + precio + " - Stock: " + stock;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Producto producto = (Producto) o;
+        return codigo == producto.codigo;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(codigo);
+    }
 }

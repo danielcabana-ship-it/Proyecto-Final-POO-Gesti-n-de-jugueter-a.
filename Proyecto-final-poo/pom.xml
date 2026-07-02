@@ -52,6 +52,20 @@
       <artifactId>flatlaf</artifactId>
       <version>3.4.1</version>
     </dependency>
+
+    <!-- Generación de PDFs (OpenPDF) -->
+    <dependency>
+      <groupId>com.github.librepdf</groupId>
+      <artifactId>openpdf</artifactId>
+      <version>2.0.2</version>
+    </dependency>
+
+    <!-- Visualización y Renderizado de PDFs (PDFBox) -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.2</version>
+    </dependency>
   </dependencies>
 
   <build>

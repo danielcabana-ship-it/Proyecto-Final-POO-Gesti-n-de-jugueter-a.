@@ -75,11 +75,43 @@ public class Venta {
         this.total = total;
     }
 
+    private String clienteNombre; // El nombre completo del cliente (para vista de historial)
+    private String usuarioNombre; // El nombre del cajero/usuario (para vista de historial)
+
+    public String getClienteNombre() {
+        return clienteNombre;
+    }
+
+    public void setClienteNombre(String clienteNombre) {
+        this.clienteNombre = clienteNombre;
+    }
+
+    public String getUsuarioNombre() {
+        return usuarioNombre;
+    }
+
+    public void setUsuarioNombre(String usuarioNombre) {
+        this.usuarioNombre = usuarioNombre;
+    }
+
     // El método toString define cómo se verá este objeto si lo imprimes como una cadena de texto simple
     // Es genial para mostrar resúmenes rápidos en listas de la interfaz gráfica
     @Override
     public String toString() {
         // En lugar de códigos extraños de Java, mostrará limpiamente: "Venta #145 | Total: S/.120.50"
         return "Venta #" + idVenta + " | Total: S/." + total;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Venta venta = (Venta) o;
+        return idVenta == venta.idVenta;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(idVenta);
     }
 }

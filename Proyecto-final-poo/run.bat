@@ -9,7 +9,7 @@ docker compose up -d
 echo ========================================
 echo  Compilando y empaquetando la aplicacion...
 echo ========================================
-call mvn clean package -DskipTests
+call "C:\Program Files\JetBrains\IntelliJ IDEA 2026.1.1\plugins\maven\lib\maven3\bin\mvn.cmd" clean package -DskipTests
 if %ERRORLEVEL% neq 0 (
     echo ERROR: La compilacion fallo.
     pause

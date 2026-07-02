@@ -139,12 +139,24 @@ public class ProductosView extends JPanel { // Declara la clase heredando de JPa
             int row = table.getSelectedRow(); // Consulta qué índice de fila de la tabla tiene seleccionado el usuario (-1 significa que ninguna)
             if (row != -1) { // Evalúa si efectivamente hay una fila activa elegida en la interfaz
                 int id = (int) tableModel.getValueAt(row, 0); // Recupera el valor entero de la columna 0 (el ID del producto) de la fila marcada
-                if (productoDAO.eliminarProducto(id)) { // Solicita al DAO que elimine ese ID de la BD y verifica el resultado lógico
-                    JOptionPane.showMessageDialog(this, "Producto eliminado."); // Avisa de manera amistosa que el producto fue borrado
-                    cargarDatos(); // Sincroniza la tabla visual recargando la información del servidor SQL
-                } else { // Si la BD deniega el borrado (por ejemplo, si el producto está enlazado a un ticket de venta activo)
-                    JOptionPane.showMessageDialog(this, "Error al eliminar.", "Error", JOptionPane.ERROR_MESSAGE); // Lanza una alerta informando del impedimento técnico
-                } // Cierre de la evaluación del borrado en el DAO
+                
+                // Confirmación previa de seguridad antes de proceder con el borrado
+                int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Está seguro de que desea eliminar a este producto?",
+                    "Confirmar Eliminación",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+                );
+
+                if (confirm == JOptionPane.YES_OPTION) {
+                    if (productoDAO.eliminarProducto(id)) { // Solicita al DAO que elimine ese ID de la BD y verifica el resultado lógico
+                        JOptionPane.showMessageDialog(this, "Producto eliminado."); // Avisa de manera amistosa que el producto fue borrado
+                        cargarDatos(); // Sincroniza la tabla visual recargando la información del servidor SQL
+                    } else { // Si la BD deniega el borrado (por ejemplo, si el producto está enlazado a un ticket de venta activo)
+                        JOptionPane.showMessageDialog(this, "Error al eliminar.", "Error", JOptionPane.ERROR_MESSAGE); // Lanza una alerta informando del impedimento técnico
+                    } // Cierre de la evaluación del borrado en el DAO
+                }
             } else { // Si el empleado pulsó eliminar sin marcar primero a ningún producto de la lista
                 JOptionPane.showMessageDialog(this, "Seleccione un producto de la tabla."); // Muestra aviso indicando la instrucción requerida
             } // Cierre de la condición de verificación de selección

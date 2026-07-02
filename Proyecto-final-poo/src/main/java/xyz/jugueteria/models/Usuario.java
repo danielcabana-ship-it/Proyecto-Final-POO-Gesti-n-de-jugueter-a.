@@ -91,4 +91,17 @@ public class Usuario {
         // En lugar de un código confuso de Java, mostrará algo limpio como: "Carlos Mendoza (ADMIN)"
         return nombre + " (" + rol + ")";
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Usuario usuario = (Usuario) o;
+        return idUsuario == usuario.idUsuario;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(idUsuario);
+    }
 }

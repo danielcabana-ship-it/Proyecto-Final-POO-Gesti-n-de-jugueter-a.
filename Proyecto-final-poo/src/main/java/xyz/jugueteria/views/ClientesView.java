@@ -159,13 +159,24 @@ public class ClientesView extends JPanel {
                 // Recuperamos el valor de la columna 0 (que guarda el ID oculto del cliente) de la fila elegida
                 int id = (int) tableModel.getValueAt(row, 0);
 
-                // Le pedimos al DAO que intente borrar ese ID de la base de datos
-                if (clienteDAO.eliminarCliente(id)) {
-                    JOptionPane.showMessageDialog(this, "Cliente eliminado.");
-                    cargarDatos(); // Actualizamos la vista de la tabla
-                } else {
-                    // Si el servidor SQL bloquea el borrado (por ejemplo, si ese cliente ya tiene compras hechas)
-                    JOptionPane.showMessageDialog(this, "Error al eliminar (Puede que tenga ventas asociadas).", "Error", JOptionPane.ERROR_MESSAGE);
+                // Confirmación previa de seguridad antes de proceder con el borrado
+                int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Está seguro de que desea eliminar a este cliente?",
+                    "Confirmar Eliminación",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+                );
+
+                if (confirm == JOptionPane.YES_OPTION) {
+                    // Le pedimos al DAO que intente borrar ese ID de la base de datos
+                    if (clienteDAO.eliminarCliente(id)) {
+                        JOptionPane.showMessageDialog(this, "Cliente eliminado.");
+                        cargarDatos(); // Actualizamos la vista de la tabla
+                    } else {
+                        // Si el servidor SQL bloquea el borrado (por ejemplo, si ese cliente ya tiene compras hechas)
+                        JOptionPane.showMessageDialog(this, "Error al eliminar (Puede que tenga ventas asociadas).", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
                 }
             } else {
                 // Alerta en caso de hacer clic en borrar sin haber seleccionado a nadie primero

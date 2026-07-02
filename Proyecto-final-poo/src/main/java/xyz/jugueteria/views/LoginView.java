@@ -12,25 +12,30 @@ import java.awt.*;
 /**
  * ¡Bienvenido a la puerta de entrada!
  * Esta es la nueva y moderna pantalla de Login.
- * Usamos un diseño de pantalla dividida (split-screen): claro a la izquierda, oscuro a la derecha.
+ * Usamos un diseño de pantalla dividida (split-screen): claro a la izquierda,
+ * oscuro a la derecha.
  */
 public class LoginView extends JFrame {
 
-    // Constructor: Aquí levantamos la ventana y creamos los dos mundos (izquierdo claro, derecho oscuro)
+    // Constructor: Aquí levantamos la ventana y creamos los dos mundos (izquierdo
+    // claro, derecho oscuro)
     public LoginView() {
         // Configuramos la ventana principal para que se vea moderna y sin bordes feos
         setTitle("Toy Store - Iniciar Sesión"); // El título de la ventana
-        setSize(900, 600);                     // Dimensiones de la pantalla (900 de ancho por 600 de alto)
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Si el usuario cierra esta ventana, el programa se apaga por completo
-        setLocationRelativeTo(null);            // Centra la ventana automáticamente en medio de la pantalla del monitor
-        setLayout(new BorderLayout());          // Usamos el esquema de regiones (Norte, Sur, Este, Oeste, Centro)
+        setSize(900, 600); // Dimensiones de la pantalla (900 de ancho por 600 de alto)
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Si el usuario cierra esta ventana, el programa se apaga por
+                                                        // completo
+        setLocationRelativeTo(null); // Centra la ventana automáticamente en medio de la pantalla del monitor
+        setLayout(new BorderLayout()); // Usamos el esquema de regiones (Norte, Sur, Este, Oeste, Centro)
 
         // --- LADO IZQUIERDO: Panel Claro (Formulario) ---
         // Se creó este panel de color claro para que la navegación sea más amigable.
-        // GridBagLayout es genial porque nos permite centrar componentes de forma perfecta tanto vertical como horizontalmente
+        // GridBagLayout es genial porque nos permite centrar componentes de forma
+        // perfecta tanto vertical como horizontalmente
         JPanel panelIzquierdo = new JPanel(new GridBagLayout());
         panelIzquierdo.setBackground(Color.WHITE); // Fondo blanco puro
-        panelIzquierdo.setPreferredSize(new Dimension(450, 600)); // Ocupará exactamente la mitad del ancho de la ventana
+        panelIzquierdo.setPreferredSize(new Dimension(450, 600)); // Ocupará exactamente la mitad del ancho de la
+                                                                  // ventana
 
         // Creamos una "tarjeta" flotante invisible donde irán los controles
         // BoxLayout acomoda todo en una sola columna, de arriba hacia abajo (Y_AXIS)
@@ -57,7 +62,8 @@ public class LoginView extends JFrame {
         txtUsuario.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         txtUsuario.setBackground(new Color(245, 245, 245)); // Gris muy claro tipo minimalista
         txtUsuario.setForeground(Color.BLACK); // Texto negro al escribir
-        txtUsuario.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10)); // Margen interno para que las letras no choquen con el borde de la caja
+        txtUsuario.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10)); // Margen interno para que las letras no
+                                                                             // choquen con el borde de la caja
 
         // Campo de texto oculto para la Contraseña
         JPasswordField txtPassword = new JPasswordField();
@@ -86,7 +92,8 @@ public class LoginView extends JFrame {
         btnRegistro.setFocusPainted(false);
         btnRegistro.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        // Armamos la tarjeta agregando los componentes y separadores invisibles (VerticalStrut)
+        // Armamos la tarjeta agregando los componentes y separadores invisibles
+        // (VerticalStrut)
         tarjeta.add(Box.createVerticalStrut(20)); // Espacio arriba
         tarjeta.add(lblTitulo);
         tarjeta.add(Box.createVerticalStrut(10));
@@ -109,117 +116,143 @@ public class LoginView extends JFrame {
         JPanel panelDerecho = new JPanel(new BorderLayout());
         panelDerecho.setBackground(new Color(30, 32, 40)); // Gris oscuro asfalto para el contraste
 
-        // Diseñamos un logo estilizado usando código HTML directo en el JLabel para darle formato premium
-        JLabel lblLogo = new JLabel("<html><center><h1 style='color:#007AFF; font-size: 60px;'>Toy<br>Store</h1><p style='color:#A0A0A0; font-size: 16px;'>Premium Edition</p></center></html>");
+        // Diseñamos un logo estilizado usando código HTML directo en el JLabel para
+        // darle formato premium
+        JLabel lblLogo = new JLabel(
+                "<html><center><h1 style='color:#007AFF; font-size: 60px;'>Toy<br>Store</h1><p style='color:#A0A0A0; font-size: 16px;'>Premium Edition</p></center></html>");
         lblLogo.setHorizontalAlignment(SwingConstants.CENTER); // Centramos el logo en el panel derecho
         panelDerecho.add(lblLogo, BorderLayout.CENTER);
 
         // Agregamos ambos bloques a la ventana principal de login
-        add(panelIzquierdo, BorderLayout.WEST);   // El formulario va anclado al Oeste (izquierda)
-        add(panelDerecho, BorderLayout.CENTER);   // El diseño decorativo ocupa el resto (Centro/derecha)
+        add(panelIzquierdo, BorderLayout.WEST); // El formulario va anclado al Oeste (izquierda)
+        add(panelDerecho, BorderLayout.CENTER); // El diseño decorativo ocupa el resto (Centro/derecha)
 
         // --- LÓGICA DE ACCIONES (Eventos de los botones) ---
 
-        // Aquí es donde validamos el usuario contra la base de datos al hacer clic en Iniciar Sesión.
+        // Aquí es donde validamos el usuario contra la base de datos al hacer clic en
+        // Iniciar Sesión.
         btnLogin.addActionListener(e -> {
-            String usr = txtUsuario.getText().trim(); // Obtenemos el texto ingresado quitando espacios vacíos en los extremos
+            String usr = txtUsuario.getText().trim(); // Obtenemos el texto ingresado quitando espacios vacíos en los
+                                                      // extremos
             String pwd = new String(txtPassword.getPassword()); // Obtenemos la contraseña en un String seguro
 
-            // Si alguno de los campos está totalmente en blanco, lanzamos una advertencia y detenemos el login
+            // Si alguno de los campos está totalmente en blanco, lanzamos una advertencia y
+            // detenemos el login
             if (usr.isEmpty() || pwd.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, ingresa tu usuario/correo y contraseña.", "Campos Vacíos", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Por favor, ingresa tu usuario/correo y contraseña.",
+                        "Campos Vacíos", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            // Llamamos al DAO para que busque al usuario en la base de datos usando las credenciales escritas
+            // Llamamos al DAO para que busque al usuario en la base de datos usando las
+            // credenciales escritas
             xyz.jugueteria.dao.UsuarioDAO usuarioDAO = new xyz.jugueteria.dao.UsuarioDAO();
             xyz.jugueteria.models.Usuario usuario = usuarioDAO.login(usr, pwd);
 
-            // Si el objeto devuelto no es nulo, significa que las credenciales son 100% reales y correctas
+            // Si el objeto devuelto no es nulo, significa que las credenciales son 100%
+            // reales y correctas
             if (usuario != null) {
-                // Guardamos el usuario encontrado en la sesión global del programa para recordar quién está trabajando
+                // Guardamos el usuario encontrado en la sesión global del programa para
+                // recordar quién está trabajando
                 xyz.jugueteria.database.Session.setUsuarioLogueado(usuario);
 
-                // Creamos y abrimos la ventana principal del sistema (el panel de control de la juguetería)
+                // Creamos y abrimos la ventana principal del sistema (el panel de control de la
+                // juguetería)
                 MainView mainView = new MainView();
                 mainView.setVisible(true);
 
-                // Cerramos y destruimos la ventana de login para que no consuma memoria en segundo plano
+                // Cerramos y destruimos la ventana de login para que no consuma memoria en
+                // segundo plano
                 this.dispose();
             } else {
-                // Si el DAO devolvió null, avisamos que los datos de acceso están mal redactados
-                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Error de Acceso", JOptionPane.ERROR_MESSAGE);
+                // Si el DAO devolvió null, avisamos que los datos de acceso están mal
+                // redactados
+                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Error de Acceso",
+                        JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        // Evento secundario para abrir el formulario flotante de registro de nuevo usuario
+        // Evento secundario para abrir el formulario flotante de registro de nuevo
+        // usuario
         btnRegistro.addActionListener(e -> {
             mostrarDialogoRegistro();
         });
     }
 
-    // Despliega una tarjeta flotante estilizada en un diálogo modal para crear un nuevo usuario
+    // Despliega una tarjeta flotante estilizada en un diálogo modal para crear un
+    // nuevo usuario
     private void mostrarDialogoRegistro() {
-        // Creamos una ventana emergente de tipo modal (el 'true' bloquea la ventana de atrás hasta que se cierre esta)
+        // Creamos una ventana emergente de tipo modal (el 'true' bloquea la ventana de
+        // atrás hasta que se cierre esta)
         JDialog dlg = new JDialog(this, "Registrar Nuevo Usuario", true);
         dlg.setSize(450, 520);
         dlg.setLocationRelativeTo(this); // La centramos justo encima de la ventana de login
 
-        // Panel con GridBagLayout para alinear perfectamente las etiquetas y campos del registro
+        // Panel con GridBagLayout para alinear perfectamente las etiquetas y campos del
+        // registro
         JPanel pnl = new JPanel(new GridBagLayout());
         pnl.setBackground(new Color(30, 32, 40)); // Mantenemos el look oscuro asfalto premium
         pnl.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25)); // Margen interno de respiración
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(8, 8, 8, 8); // Separación de 8 píxeles entre cada celda de la cuadrícula
-        gbc.fill = GridBagConstraints.HORIZONTAL; // Hace que los componentes se expandan horizontalmente si es necesario
+        gbc.fill = GridBagConstraints.HORIZONTAL; // Hace que los componentes se expandan horizontalmente si es
+                                                  // necesario
 
         // Título interno del formulario de registro
         JLabel lblTitle = new JLabel("Crear Cuenta");
         lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
         lblTitle.setForeground(Color.WHITE);
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; // Ocupará toda la primera fila uniendo 2 columnas
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2; // Ocupará toda la primera fila uniendo 2 columnas
         pnl.add(lblTitle, gbc);
 
         gbc.gridwidth = 1; // Restauramos el tamaño de columnas estándar a 1 para los campos de abajo
 
         // Campo: Nombre Completo
-        gbc.gridx = 0; gbc.gridy = 1; // Columna 0, Fila 1
+        gbc.gridx = 0;
+        gbc.gridy = 1; // Columna 0, Fila 1
         pnl.add(crearLabelRegistro("Nombre Completo:"), gbc);
         JTextField txtNombre = crearTextFieldRegistro();
         gbc.gridx = 1; // Columna 1, Fila 1
         pnl.add(txtNombre, gbc);
 
         // Campo: Username (Alias)
-        gbc.gridx = 0; gbc.gridy = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 2;
         pnl.add(crearLabelRegistro("Nombre de Usuario:"), gbc);
         JTextField txtRegUsuario = crearTextFieldRegistro();
         gbc.gridx = 1;
         pnl.add(txtRegUsuario, gbc);
 
         // Campo: Correo Electrónico
-        gbc.gridx = 0; gbc.gridy = 3; // Columna 0, Fila 3
+        gbc.gridx = 0;
+        gbc.gridy = 3; // Columna 0, Fila 3
         pnl.add(crearLabelRegistro("Correo Electrónico:"), gbc);
         JTextField txtEmail = crearTextFieldRegistro();
         gbc.gridx = 1; // Columna 1, Fila 3
         pnl.add(txtEmail, gbc);
 
         // Campo: Contraseña
-        gbc.gridx = 0; gbc.gridy = 4;
+        gbc.gridx = 0;
+        gbc.gridy = 4;
         pnl.add(crearLabelRegistro("Contraseña:"), gbc);
         JPasswordField txtRegPassword = crearPasswordFieldRegistro();
         gbc.gridx = 1;
         pnl.add(txtRegPassword, gbc);
 
-        // Campo: Rol de Usuario (lista desplegable)
-        gbc.gridx = 0; gbc.gridy = 5;
+        // Campo: Rol de Usuario (fijo en "vendedor", no se puede cambiar desde aquí)
+        gbc.gridx = 0;
+        gbc.gridy = 5;
         pnl.add(crearLabelRegistro("Rol de Usuario:"), gbc);
-        String[] roles = {"vendedor", "admin", "auditor"};
+        String[] roles = { "vendedor" };
         JComboBox<String> cbRol = new JComboBox<>(roles);
         cbRol.setPreferredSize(new Dimension(200, 35));
         cbRol.setBackground(new Color(40, 42, 54));
         cbRol.setForeground(Color.WHITE);
+        cbRol.setEnabled(false); // Solo se puede crear como vendedor
         gbc.gridx = 1;
         pnl.add(cbRol, gbc);
 
@@ -247,7 +280,9 @@ public class LoginView extends JFrame {
         pnlBotones.add(btnCancelar);
         pnlBotones.add(btnGuardar);
 
-        gbc.gridx = 0; gbc.gridy = 6; gbc.gridwidth = 2; // Los botones ocupan las dos columnas
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.gridwidth = 2; // Los botones ocupan las dos columnas
         gbc.insets = new Insets(20, 8, 8, 8); // Espacio extra arriba para separar de los campos
         pnl.add(pnlBotones, gbc);
 
@@ -261,7 +296,15 @@ public class LoginView extends JFrame {
 
             // Verificamos que ningún campo esté vacío antes de continuar
             if (nombre.isEmpty() || username.isEmpty() || email.isEmpty() || password.isEmpty()) {
-                JOptionPane.showMessageDialog(dlg, "Por favor, completa todos los campos.", "Campos Incompletos", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(dlg, "Por favor, completa todos los campos.", "Campos Incompletos",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Validamos que el formato del correo electrónico sea correcto
+            if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+                JOptionPane.showMessageDialog(dlg, "Por favor, ingrese un correo electrónico válido.", "Formato Inválido",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -269,22 +312,27 @@ public class LoginView extends JFrame {
 
             // Validamos que el nombre de usuario no esté ya registrado
             if (usuarioDAO.usernameExiste(username)) {
-                JOptionPane.showMessageDialog(dlg, "El nombre de usuario ya está registrado.", "Validación", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(dlg, "El nombre de usuario ya está registrado.", "Validación",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
             // Validamos que el correo no esté ya registrado
             if (usuarioDAO.emailExiste(email)) {
-                JOptionPane.showMessageDialog(dlg, "El correo electrónico ya está registrado.", "Validación", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(dlg, "El correo electrónico ya está registrado.", "Validación",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
             // Creamos el objeto Usuario con los datos del formulario y lo registramos
-            xyz.jugueteria.models.Usuario nuevoUsuario = new xyz.jugueteria.models.Usuario(0, nombre, username, email, password, rol);
+            xyz.jugueteria.models.Usuario nuevoUsuario = new xyz.jugueteria.models.Usuario(0, nombre, username, email,
+                    password, rol);
             if (usuarioDAO.registrarUsuario(nuevoUsuario)) {
-                JOptionPane.showMessageDialog(this, "¡Usuario creado correctamente! Ya puedes iniciar sesión.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "¡Usuario creado correctamente! Ya puedes iniciar sesión.",
+                        "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
                 dlg.dispose(); // Cerramos el diálogo de registro
             } else {
-                JOptionPane.showMessageDialog(dlg, "Error al crear el usuario. Inténtalo de nuevo.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dlg, "Error al crear el usuario. Inténtalo de nuevo.", "Error",
+                        JOptionPane.ERROR_MESSAGE);
             }
         });
 
@@ -305,8 +353,8 @@ public class LoginView extends JFrame {
         JTextField txt = new JTextField();
         txt.setPreferredSize(new Dimension(200, 35));
         txt.setBackground(new Color(40, 42, 54)); // Fondo oscuro
-        txt.setForeground(Color.WHITE);            // Letra blanca
-        txt.setCaretColor(Color.WHITE);            // Cursor blanco
+        txt.setForeground(Color.WHITE); // Letra blanca
+        txt.setCaretColor(Color.WHITE); // Cursor blanco
         txt.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         return txt;
     }
@@ -322,7 +370,8 @@ public class LoginView extends JFrame {
         return txt;
     }
 
-    // Crea etiquetas estilizadas con texto gris y alineación centrada para el formulario de login
+    // Crea etiquetas estilizadas con texto gris y alineación centrada para el
+    // formulario de login
     private JLabel crearLabelConEstilo(String texto) {
         JLabel label = new JLabel(texto);
         label.setFont(new Font("Segoe UI", Font.BOLD, 12));
@@ -331,4 +380,4 @@ public class LoginView extends JFrame {
         label.setMaximumSize(new Dimension(300, 20));
         return label;
     }
-}
+}

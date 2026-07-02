@@ -79,4 +79,17 @@ public class Cliente {
         // En lugar de mostrar un código raro de Java, mostrará por ejemplo: "12345678 - Juan Pérez"
         return dni + " - " + nombreCompleto;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Cliente cliente = (Cliente) o;
+        return idCliente == cliente.idCliente;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(idCliente);
+    }
 }

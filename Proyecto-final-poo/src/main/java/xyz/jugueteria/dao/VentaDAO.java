@@ -30,8 +30,8 @@ public class VentaDAO {
         String sqlVenta   = "INSERT INTO ventas (id_cliente, id_usuario, total) VALUES (?, ?, ?)";
         // SQL para meter cada juguete de la lista adjunta a ese ticket
         String sqlDetalle = "INSERT INTO detalle_ventas (id_venta, id_producto, cantidad, precio_unitario, subtotal) VALUES (?, ?, ?, ?, ?)";
-        // SQL para restar los juguetes vendidos de nuestro inventario (stock)
-        String sqlStock   = "UPDATE productos SET stock = stock - ? WHERE codigo = ?";
+        // SQL para restar los juguetes vendidos de nuestro inventario (con protección contra stock negativo)
+        String sqlStock   = "UPDATE productos SET stock = stock - ? WHERE codigo = ? AND stock >= ?";
 
         // Preparamos la variable de conexión fuera para poder controlarla con precisión en el bloque catch/finally
         Connection con = null;
@@ -52,6 +52,8 @@ public class VentaDAO {
             if (idVentaGenerado == 0) {
                 throw new SQLException("No se generó un ID de venta válido.");
             }
+            // Guardamos el ID generado en el objeto Venta para su uso posterior (ej. comprobante)
+            venta.setIdVenta(idVentaGenerado);
 
             // Paso 2: Usamos el ID recién generado para registrar los juguetes que se compraron y actualizar el stock
             insertarDetallesYActualizarStock(con, sqlDetalle, sqlStock, detalles, idVentaGenerado);
@@ -79,8 +81,12 @@ public class VentaDAO {
     public List<Venta> listarVentas() {
         // Creamos una lista vacía para ir ordenando las ventas que encontremos
         List<Venta> lista = new ArrayList<>();
-        // Consulta SQL para traer las ventas de la más nueva a la más antigua
-        String sql = "SELECT * FROM ventas ORDER BY id_venta DESC";
+        // Consulta SQL para traer las ventas de la más nueva a la más antigua con nombres de clientes y usuarios
+        String sql = "SELECT v.*, c.nombre_completo AS cliente_nombre, u.nombre AS usuario_nombre " +
+                     "FROM ventas v " +
+                     "JOIN clientes c ON v.id_cliente = c.id_cliente " +
+                     "JOIN usuarios u ON v.id_usuario = u.id_usuario " +
+                     "ORDER BY v.id_venta DESC";
 
         // Abrimos conexión y ejecutamos la consulta directamente usando el try-with-resources automático
         try (Connection con = ConexionDB.getConexion();
@@ -96,6 +102,8 @@ public class VentaDAO {
                 v.setIdUsuario(rs.getInt("id_usuario"));
                 v.setFechaVenta(rs.getTimestamp("fecha_venta")); // Captura el día y la hora exacta de la venta
                 v.setTotal(rs.getDouble("total"));
+                v.setClienteNombre(rs.getString("cliente_nombre"));
+                v.setUsuarioNombre(rs.getString("usuario_nombre"));
                 // Agregamos la venta armada a nuestra lista de resultados
                 lista.add(v);
             }
@@ -109,6 +117,104 @@ public class VentaDAO {
         }
         // Devolvemos la lista de ventas recopiladas
         return lista;
+    }
+
+    /**
+     * Consulta los detalles de una venta específica, recuperando el nombre del producto vendido.
+     */
+    public List<DetalleVenta> listarDetallesPorVenta(int idVenta) {
+        List<DetalleVenta> lista = new ArrayList<>();
+        String sql = "SELECT d.*, p.nombre AS producto_nombre FROM detalle_ventas d " +
+                     "JOIN productos p ON d.id_producto = p.codigo " +
+                     "WHERE d.id_venta = ?";
+
+        try (Connection con = ConexionDB.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idVenta);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DetalleVenta d = new DetalleVenta();
+                    d.setIdDetalle(rs.getInt("id_detalle"));
+                    d.setIdVenta(rs.getInt("id_venta"));
+                    d.setIdProducto(rs.getInt("id_producto"));
+                    d.setCantidad(rs.getInt("cantidad"));
+                    d.setPrecioUnitario(rs.getDouble("precio_unitario"));
+                    d.setSubtotal(rs.getDouble("subtotal"));
+                    d.setProductoNombre(rs.getString("producto_nombre"));
+                    lista.add(d);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("[VentaDAO] Error al listar detalles de la venta: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return lista;
+    }
+
+    /**
+     * Elimina una venta completa de la base de datos de manera transaccional,
+     * restituyendo el stock de los productos vendidos antes de borrarlos.
+     */
+    public boolean eliminarVenta(int idVenta) {
+        String sqlSelectDetalles = "SELECT id_producto, cantidad FROM detalle_ventas WHERE id_venta = ?";
+        String sqlRestoreStock   = "UPDATE productos SET stock = stock + ? WHERE codigo = ?";
+        String sqlDeleteVenta    = "DELETE FROM ventas WHERE id_venta = ?";
+
+        Connection con = null;
+        try {
+            con = ConexionDB.getConexion();
+            if (con == null) {
+                System.err.println("[VentaDAO] No se pudo obtener conexión.");
+                return false;
+            }
+            con.setAutoCommit(false);
+
+            // 1. Obtener detalles para restaurar stock
+            List<DetalleVenta> detalles = new ArrayList<>();
+            try (PreparedStatement psSelect = con.prepareStatement(sqlSelectDetalles)) {
+                psSelect.setInt(1, idVenta);
+                try (ResultSet rs = psSelect.executeQuery()) {
+                    while (rs.next()) {
+                        DetalleVenta d = new DetalleVenta();
+                        d.setIdProducto(rs.getInt("id_producto"));
+                        d.setCantidad(rs.getInt("cantidad"));
+                        detalles.add(d);
+                    }
+                }
+            }
+
+            // 2. Restaurar stock en productos
+            try (PreparedStatement psRestore = con.prepareStatement(sqlRestoreStock)) {
+                for (DetalleVenta d : detalles) {
+                    psRestore.setInt(1, d.getCantidad());
+                    psRestore.setInt(2, d.getIdProducto());
+                    psRestore.executeUpdate();
+                }
+            }
+
+            // 3. Eliminar la venta (las filas de detalle_ventas asociadas se eliminan en CASCADE por BD)
+            try (PreparedStatement psDelete = con.prepareStatement(sqlDeleteVenta)) {
+                psDelete.setInt(1, idVenta);
+                int filas = psDelete.executeUpdate();
+                if (filas == 0) {
+                    throw new SQLException("No se encontró la venta con ID: " + idVenta);
+                }
+            }
+
+            con.commit();
+            System.out.println("[VentaDAO] Venta eliminada exitosamente. ID: " + idVenta);
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println("[VentaDAO] Error al eliminar venta, haciendo rollback: " + e.getMessage());
+            e.printStackTrace();
+            rollbackSilencioso(con);
+            return false;
+        } finally {
+            cerrarConexion(con);
+        }
     }
 
     // --- Métodos auxiliares privados (Herramientas internas que ayudan a los métodos principales) ---
@@ -155,8 +261,12 @@ public class VentaDAO {
                 // 2. Asignamos los datos para restarle inventario al juguete que se acaban de llevar
                 psStock.setInt(1, d.getCantidad());   // Cuánto vamos a restar del inventario
                 psStock.setInt(2, d.getIdProducto()); // Cuál es el código del juguete a modificar
-                // Ejecutamos la actualización de inventario en las estanterías de la base de datos
-                psStock.executeUpdate();
+                psStock.setInt(3, d.getCantidad());   // Verificar que hay stock suficiente (AND stock >= ?)
+                // Ejecutamos la actualización de inventario y verificamos que sí se actualizó
+                int filasAfectadas = psStock.executeUpdate();
+                if (filasAfectadas == 0) {
+                    throw new SQLException("Stock insuficiente para producto ID: " + d.getIdProducto());
+                }
             }
         }
     }

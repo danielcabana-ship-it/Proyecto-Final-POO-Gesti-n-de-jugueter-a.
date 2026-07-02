@@ -83,4 +83,27 @@ public class DetalleVenta {
     public void setSubtotal(double subtotal) {
         this.subtotal = subtotal;
     }
+
+    private String productoNombre; // El nombre del producto/juguete (para vista de detalles de historial)
+
+    public String getProductoNombre() {
+        return productoNombre;
+    }
+
+    public void setProductoNombre(String productoNombre) {
+        this.productoNombre = productoNombre;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DetalleVenta that = (DetalleVenta) o;
+        return idDetalle == that.idDetalle;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(idDetalle);
+    }
 }
